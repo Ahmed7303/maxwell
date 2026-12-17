@@ -1,46 +1,36 @@
-# Astro Starter Kit: Basics
+# MAXWELL MANAGEMENT — website
+
+Static site on [Astro](https://astro.build) + Tailwind CSS v4 + GSAP.
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # → dist/
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Languages
 
-## 🚀 Project Structure
+English lives at the root (`/contact`), Russian and Latvian under `/ru/…` and `/lv/…`.
+Every page is one file in `src/pages/[...lang]/` that renders a view from `src/views/` for each language.
 
-Inside of your Astro project, you'll see the following folders and files:
+- Interface strings: `src/i18n/ui.ts` (keys must exist in all three languages — TypeScript checks this).
+- Language helpers (`localizePath`, `tr`, …): `src/i18n/config.ts`.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+## Where the content lives
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+| What | File |
+| --- | --- |
+| Company contacts, requisites, office hours | `src/config/site.ts` |
+| Contact form service (Web3Forms key) | `src/config/site.ts` → `contactForm` |
+| Industries and their product range | `src/data/industries.ts` |
+| Chemical products (FCLS, LA-M, CMC) | `src/data/products.ts` |
+| Partners | `src/data/partners.ts` (logos go to `public/partners/`) |
 
-## 🧞 Commands
+Values still marked `TODO` are placeholders.
 
-All commands are run from the root of the project, from a terminal:
+## Contact form
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The form works without a server. While `contactForm.accessKey` is empty it opens the visitor's
+mail app with a prepared letter to info@mmngmt.lv. To receive submissions directly, create a free
+access key on [web3forms.com](https://web3forms.com) and put it into `contactForm.accessKey`.
+Links like `/contact?topic=quote&product=FCLS` pre-fill the form.

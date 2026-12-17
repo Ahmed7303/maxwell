@@ -1,0 +1,21 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { languages, localizePath } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+---
+
+<Layout title="404 — MAXWELL MANAGEMENT" lang="en">
+  <section class="py-20 text-center md:py-28">
+    <p class="text-6xl font-light text-[var(--color-accent)]">404</p>
+    {languages.map((l) => {
+      const t = useTranslations(l);
+      return (
+        <div class="mt-8" lang={l}>
+          <h1 class="text-xl font-semibold text-[var(--color-petroleum)]">{t("404.title")}</h1>
+          <p class="mt-2 text-sm">{t("404.text")}</p>
+          <a href={localizePath("/", l)} class="footer-link mt-2 inline-block text-[var(--color-accent)] underline underline-offset-2">{t("404.back")}</a>
+        </div>
+      );
+    })}
+  </section>
+</Layout>

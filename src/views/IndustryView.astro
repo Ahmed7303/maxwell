@@ -1,0 +1,109 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import CtaBanner from "../components/CtaBanner.astro";
+import Icon from "../components/Icon.astro";
+import type { Industry } from "../data/industries";
+import { getProduct, type Product } from "../data/products";
+import type { IconName } from "../data/icons";
+import { localizePath, tr, type Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+  industry: Industry;
+}
+
+const { lang, industry } = Astro.props;
+const t = useTranslations(lang);
+const name = tr(industry.name, lang);
+const products = (industry.products ?? []).map(getProduct).filter((p): p is Product => !!p);
+const why: { icon: IconName; title: string; text: string }[] = [
+  { icon: "factory", title: t("industry.why1.title"), text: t("industry.why1.text") },
+  { icon: "users", title: t("industry.why2.title"), text: t("industry.why2.text") },
+  { icon: "fileCheck", title: t("industry.why3.title"), text: t("industry.why3.text") },
+];
+---
+
+<Layout title={`${name} — MAXWELL MANAGEMENT`} description={tr(industry.summary, lang)} lang={lang}>
+  <Breadcrumbs lang={lang} items={[{ label: t("industries.title"), href: "/industries" }, { label: name }]} />
+
+  <section class="py-10 md:py-14" data-reveal-group="load">
+    <div class="grid items-center gap-8 md:grid-cols-[1fr_auto] md:gap-12">
+      <div>
+        <span class="badge" data-reveal>{t("nav.industries")}</span>
+        <h1 class="mt-4 text-3xl font-semibold leading-tight text-[var(--color-petroleum)] md:text-5xl" data-reveal>
+          {name}
+        </h1>
+        <p class="mt-5 max-w-3xl text-base leading-relaxed md:text-lg" data-reveal>{tr(industry.intro, lang)}</p>
+        <div class="mt-6 flex flex-wrap gap-3" data-reveal>
+          <a href={localizePath("/contact?topic=quote", lang)} class="btn-primary">{t("common.requestQuote")}</a>
+        </div>
+      </div>
+      <div
+        class="hidden h-44 w-44 items-center justify-center rounded-sm border border-[var(--color-border)] bg-white/60 md:flex"
+        data-reveal
+      >
+        <img src={industry.image} alt="" aria-hidden="true" width="96" height="96" class="h-24 w-24" />
+      </div>
+    </div>
+  </section>
+
+  {products.length > 0 && (
+    <section class="border-t border-[var(--color-border)] py-12 md:py-16" data-reveal-group>
+      <h2 class="section-title" data-reveal>{t("industry.products")}</h2>
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        {products.map((product) => (
+          <a href={localizePath(`/industries/${industry.slug}/${product.slug}`, lang)} class="card group flex flex-col p-6" data-reveal>
+            <p class="text-2xl font-light tracking-wide text-[var(--color-accent)]">{product.code}</p>
+            <h3 class="mt-1 text-lg font-semibold text-[var(--color-petroleum)]">{tr(product.name, lang)}</h3>
+            <code class="mt-3 font-mono text-xs text-[var(--color-petroleum)]" set:html={product.formula} />
+            <p class="mt-3 flex-1 text-sm leading-relaxed">{tr(product.description, lang)}</p>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-accent)] group-hover:text-[var(--color-hover)]">
+              {t("common.learnMore")}
+              <Icon name="arrowRight" class="h-4 w-4" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {industry.categories.length > 0 && (
+    <section class="border-t border-[var(--color-border)] py-12 md:py-16" data-reveal-group>
+      <h2 class="section-title" data-reveal>{t("industry.categories")}</h2>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {industry.categories.map((category) => (
+          <div class="card p-5" data-reveal>
+            <Icon name={category.icon} class="mb-3 h-6 w-6 text-[var(--color-accent)]" />
+            <h3 class="text-base font-semibold text-[var(--color-petroleum)]">{tr(category.title, lang)}</h3>
+            <p class="mt-2 text-sm leading-relaxed">{tr(category.text, lang)}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="border-t border-[var(--color-border)] py-12 md:py-16" data-reveal-group>
+    <h2 class="section-title" data-reveal="left">{t("industry.why")}</h2>
+    <div class="mt-8 grid gap-3 md:grid-cols-3">
+      {why.map((item) => (
+        <div class="flex items-start gap-4 rounded-sm border-l-2 border-[var(--color-accent)] bg-white/50 p-4" data-reveal="left">
+          <Icon name={item.icon} class="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-accent)]" />
+          <div>
+            <p class="font-medium text-[var(--color-petroleum)]">{item.title}</p>
+            <p class="mt-1 text-sm">{item.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <CtaBanner
+    lang={lang}
+    title={t("industry.ctaTitle")}
+    text={t("industry.ctaText")}
+    button={t("industry.ctaButton")}
+    href={`/contact?topic=quote&product=${encodeURIComponent(tr(industry.name, "en"))}`}
+  />
+</Layout>

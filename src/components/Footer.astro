@@ -1,41 +1,47 @@
 ---
+import { site } from "../config/site";
+import type { Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const t = useTranslations(Astro.props.lang);
 const year = new Date().getFullYear();
 ---
 
 <footer class="shrink-0 border-t border-[var(--color-border)] bg-[var(--color-soft)]">
   <div class="mx-auto grid w-full max-w-7xl gap-3 px-5 py-2 md:grid-cols-3 md:px-8">
     <section aria-labelledby="footer-email">
-      <h2 id="footer-email" class="footer-heading">Email</h2>
+      <h2 id="footer-email" class="footer-heading">{t("footer.email")}</h2>
       <ul class="space-y-1 text-sm">
-        <li>
-          <a href="mailto:info@mmngmt.lv" class="footer-link">info@mmngmt.lv</a>
-        </li>
-        <li>
-          <a href="mailto:support@mmngmt.lv" class="footer-link">support@mmngmt.lv</a>
-        </li>
+        {Object.values(site.emails).map((email) => (
+          <li><a href={`mailto:${email}`} class="footer-link">{email}</a></li>
+        ))}
       </ul>
     </section>
 
     <section aria-labelledby="footer-phone">
-      <h2 id="footer-phone" class="footer-heading">Phone</h2>
+      <h2 id="footer-phone" class="footer-heading">{t("footer.phone")}</h2>
       <ul class="space-y-1 text-sm">
-        <li><a href="tel:+371XXXXXXXX" class="footer-link">+371 ХХ ХХХ ХХХ</a></li>
-        <li><a href="tel:+XXXXXXXXXXXX" class="footer-link">+XXX ХХ ХХХ ХХХ</a></li>
+        {site.phones.map((phone) => (
+          <li><a href={phone.href} class="footer-link">{phone.display}</a></li>
+        ))}
       </ul>
     </section>
 
     <section aria-labelledby="footer-address">
-      <h2 id="footer-address" class="footer-heading">Office</h2>
+      <h2 id="footer-address" class="footer-heading">{t("footer.office")}</h2>
       <address class="text-sm not-italic leading-relaxed text-[var(--color-text)]">
-        MARUPES nov., Marupe, Malinu iela 13-1,<br />
-        LV-2167, LATVIA.
+        {site.address.lines.map((line, i) => (<>{line}{i < site.address.lines.length - 1 && <br />}</>))}
       </address>
     </section>
   </div>
 
   <div class="border-t border-[var(--color-border)]">
     <div class="mx-auto w-full max-w-7xl px-5 py-1 text-xs tracking-wide text-[var(--color-text-muted)] md:px-8">
-      &copy; {year} SIA "MAXWELL MANAGEMENT". All rights reserved.
+      &copy; {year} {site.company}. {t("footer.rights")}
     </div>
   </div>
 </footer>

@@ -1,0 +1,16 @@
+---
+import ContactView from "../../views/ContactView.astro";
+import { langPaths, type Lang } from "../../i18n/config";
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<ContactView lang={lang} />
