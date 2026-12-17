@@ -1,0 +1,28 @@
+---
+import { localizePath, type Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+  items: { label: string; href?: string }[];
+}
+
+const { lang, items } = Astro.props;
+const t = useTranslations(lang);
+const trail = [{ label: t("nav.home"), href: "/" }, ...items];
+---
+
+<nav aria-label={t("common.breadcrumb")} class="pt-6 text-xs tracking-wide text-[var(--color-text-muted)]">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    {trail.map((item, i) => (
+      <li class="inline-flex items-center gap-1.5">
+        {i > 0 && <span aria-hidden="true">/</span>}
+        {item.href && i < trail.length - 1 ? (
+          <a href={localizePath(item.href, lang)} class="footer-link">{item.label}</a>
+        ) : (
+          <span aria-current="page" class="text-[var(--color-petroleum)]">{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

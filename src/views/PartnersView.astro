@@ -1,0 +1,99 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import CtaBanner from "../components/CtaBanner.astro";
+import Icon from "../components/Icon.astro";
+import { partners, type Partner } from "../data/partners";
+import type { IconName } from "../data/icons";
+import { tr, type Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const steps: { icon: IconName; title: string; text: string }[] = [
+  { icon: "inbox", title: t("partners.step1.title"), text: t("partners.step1.text") },
+  { icon: "search", title: t("partners.step2.title"), text: t("partners.step2.text") },
+  { icon: "fileCheck", title: t("partners.step3.title"), text: t("partners.step3.text") },
+  { icon: "truck", title: t("partners.step4.title"), text: t("partners.step4.text") },
+];
+
+const groups: { key: Partner["group"]; title: string; icon: IconName }[] = [
+  { key: "manufacturers", title: t("partners.groupManufacturers"), icon: "factory" },
+  { key: "logistics", title: t("partners.groupLogistics"), icon: "truck" },
+];
+---
+
+<Layout title={`${t("partners.title")} — MAXWELL MANAGEMENT`} lang={lang}>
+  <Breadcrumbs lang={lang} items={[{ label: t("partners.title") }]} />
+
+  <section class="py-10 md:py-14" data-reveal-group="load">
+    <span class="badge" data-reveal>{t("partners.badge")}</span>
+    <h1 class="mt-4 text-3xl font-semibold leading-tight text-[var(--color-petroleum)] md:text-5xl" data-reveal>
+      {t("partners.title")}
+    </h1>
+    <p class="mt-5 max-w-3xl text-base leading-relaxed md:text-lg" data-reveal>{t("partners.lead")}</p>
+  </section>
+
+  <section class="border-t border-[var(--color-border)] py-12 md:py-16" data-reveal-group>
+    <h2 class="section-title" data-reveal>{t("partners.modelTitle")}</h2>
+    <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {steps.map((step, i) => (
+        <li class="card relative p-5" data-reveal>
+          <span class="absolute right-4 top-3 text-3xl font-light text-[var(--color-border)]">{String(i + 1).padStart(2, "0")}</span>
+          <Icon name={step.icon} class="mb-3 h-6 w-6 text-[var(--color-accent)]" />
+          <h3 class="text-base font-semibold text-[var(--color-petroleum)]">{step.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed">{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="border-t border-[var(--color-border)] py-12 md:py-16">
+    <h2 class="section-title">{t("partners.listTitle")}</h2>
+    {groups.map((group) => (
+      <div class="mt-8" data-reveal-group>
+        <h3 class="flex items-center gap-2 text-base font-semibold text-[var(--color-petroleum)]" data-reveal="left">
+          <Icon name={group.icon} class="h-5 w-5 text-[var(--color-accent)]" />
+          {group.title}
+        </h3>
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {partners.filter((p) => p.group === group.key).map((partner) => (
+            <li class="card flex flex-col p-5" data-reveal>
+              <div class="flex h-20 items-center justify-center rounded-sm border border-dashed border-[var(--color-border)] bg-[var(--color-cream)]">
+                {partner.logo ? (
+                  <img src={partner.logo} alt={partner.name} class="max-h-14 max-w-[80%] object-contain" loading="lazy" />
+                ) : (
+                  <Icon name="building" class="h-8 w-8 text-[var(--color-border)]" />
+                )}
+              </div>
+              <p class="mt-4 font-semibold text-[var(--color-petroleum)]">{partner.name || t("partners.placeholderName")}</p>
+              {partner.role && <p class="mt-1 text-sm">{tr(partner.role, lang)}</p>}
+              {partner.country && (
+                <p class="mt-1 text-xs uppercase tracking-wide text-[var(--color-text-muted)]">{tr(partner.country, lang)}</p>
+              )}
+              {!partner.name && <p class="mt-1 text-xs text-[var(--color-text-muted)]">{t("partners.placeholderNote")}</p>}
+              {partner.website && (
+                <a href={partner.website} target="_blank" rel="noopener" class="footer-link mt-3 text-sm underline underline-offset-2">
+                  {t("partners.website")}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <CtaBanner
+    lang={lang}
+    title={t("partners.becomeTitle")}
+    text={t("partners.becomeText")}
+    button={t("partners.becomeButton")}
+    href="/contact?topic=partnership"
+  />
+</Layout>

@@ -1,0 +1,73 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Globe from "../components/Globe.astro";
+import Icon from "../components/Icon.astro";
+import { industries } from "../data/industries";
+import { localizePath, tr, type Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const link = (path: string) => localizePath(path, lang);
+---
+
+<Layout title="MAXWELL MANAGEMENT" lang={lang}>
+  <section class="py-10 md:py-16" data-reveal-group="load">
+    <div class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+      <div>
+        <span class="badge" data-reveal>MAXWELL MANAGEMENT</span>
+        <h1
+          class="mt-4 text-3xl font-semibold leading-tight text-[var(--color-petroleum)] md:text-5xl lg:text-[3.25rem]"
+          data-reveal
+        >
+          {t("home.title")}
+        </h1>
+        <p class="mt-5 text-base leading-relaxed text-[var(--color-text)] md:text-lg" data-reveal>
+          {t("home.lead")}
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3" data-reveal>
+          <a href={link("/contact?topic=general")} class="btn-primary">{t("home.ctaPrimary")}</a>
+          <a href={link("/industries")} class="btn-secondary">{t("home.ctaSecondary")}</a>
+        </div>
+        <ul class="mt-5 space-y-1.5 text-sm text-[var(--color-text-muted)]" data-reveal>
+          {[t("home.point1"), t("home.point2"), t("home.point3")].map((point) => (
+            <li class="flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-[var(--color-sage)]"></span>
+              {point}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div
+        class="overflow-hidden rounded-sm"
+        style="background: radial-gradient(ellipse at center, #0f1529 0%, #0a0e1a 70%); min-height: 400px; height: 480px;"
+      >
+        <Globe />
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--color-border)] py-12 md:py-16" data-reveal-group>
+    <h2 class="section-title" data-reveal>{t("home.industriesTitle")}</h2>
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {industries.map((industry) => (
+        <a href={link(`/industries/${industry.slug}`)} class="card group flex flex-col p-5" data-reveal>
+          <img src={industry.image} alt="" aria-hidden="true" width="32" height="32" class="h-8 w-8" loading="lazy" />
+          <h3 class="mt-4 text-base font-semibold text-[var(--color-petroleum)]">{tr(industry.name, lang)}</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed">{tr(industry.summary, lang)}</p>
+          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-accent)] group-hover:text-[var(--color-hover)]">
+            {t("common.learnMore")}
+            <Icon name="arrowRight" class="h-4 w-4" />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="h-8"></div>
+</Layout>

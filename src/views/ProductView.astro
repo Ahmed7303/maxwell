@@ -1,0 +1,140 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Icon from "../components/Icon.astro";
+import MoleculeViewer from "../components/products/MoleculeViewer.astro";
+import LAMMoleculeViewer from "../components/products/LAMMoleculeViewer.astro";
+import CMCMoleculeViewer from "../components/products/CMCMoleculeViewer.astro";
+import { getIndustry } from "../data/industries";
+import { products, type Product } from "../data/products";
+import { localizePath, tr, type Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+  product: Product;
+}
+
+const { lang, product } = Astro.props;
+const t = useTranslations(lang);
+const industry = getIndustry("chemical-reagents")!;
+const name = tr(product.name, lang);
+const value = (v: Product["specs"][number]["value"]) => (typeof v === "string" ? v : tr(v, lang));
+const quote = (topic: string) => localizePath(`/contact?topic=${topic}&product=${encodeURIComponent(product.code)}`, lang);
+const related = products.filter((p) => p.slug !== product.slug);
+---
+
+<Layout title={`${name} (${product.code}) — MAXWELL MANAGEMENT`} description={tr(product.description, lang)} lang={lang}>
+  <Breadcrumbs
+    lang={lang}
+    items={[
+      { label: t("industries.title"), href: "/industries" },
+      { label: tr(industry.name, lang), href: `/industries/${industry.slug}` },
+      { label: product.code },
+    ]}
+  />
+
+  <section class="py-10 md:py-16" data-reveal-group="load">
+    <div class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+      <div>
+        <span class="badge" data-reveal>{tr(product.badge, lang)}</span>
+        <h1
+          class:list={[
+            "mt-4 font-semibold leading-tight text-[var(--color-petroleum)] [overflow-wrap:anywhere]",
+            name.length > 20 ? "text-2xl md:text-3xl lg:text-[2.25rem]" : "text-3xl md:text-5xl lg:text-[3.25rem]",
+          ]}
+          data-reveal
+        >
+          {name}
+        </h1>
+        <p class="mt-1 text-2xl font-light tracking-wide text-[var(--color-accent)] md:text-3xl" data-reveal>{product.code}</p>
+
+        <div class="mt-5 rounded-sm border border-[var(--color-border)] px-4 py-3" style="background: rgba(27, 58, 75, 0.06);" data-reveal>
+          <code class="font-mono text-sm tracking-wider text-[var(--color-petroleum)] md:text-base" set:html={product.formula} />
+        </div>
+
+        <p class="mt-5 text-base leading-relaxed text-[var(--color-text)] md:text-lg" data-reveal>{tr(product.description, lang)}</p>
+
+        <div class="mt-6 flex flex-wrap gap-3" data-reveal>
+          <a href={quote("quote")} class="btn-primary">{t("common.requestQuote")}</a>
+          <a href={quote("datasheet")} class="btn-secondary">{t("common.downloadDatasheet")}</a>
+        </div>
+      </div>
+
+      <div
+        class="overflow-hidden rounded-sm"
+        style="background: radial-gradient(ellipse at center, #0f1529 0%, #0a0e1a 70%); min-height: 400px; height: 480px;"
+      >
+        {product.slug === "fcls" && <MoleculeViewer />}
+        {product.slug === "la-m" && <LAMMoleculeViewer />}
+        {product.slug === "cmc" && <CMCMoleculeViewer />}
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--color-border)] py-12 md:py-16" data-reveal-group>
+    <h2 class="section-title" data-reveal>{t("product.specs")}</h2>
+    <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
+      {product.specs.map((spec) => (
+        <div class="card p-5" data-reveal>
+          <Icon name={spec.icon} class="mb-3 h-6 w-6 text-[var(--color-accent)]" />
+          <p class="text-lg font-semibold text-[var(--color-petroleum)]">{value(spec.value)}</p>
+          <p class="mt-1 text-xs uppercase tracking-wide text-[var(--color-text-muted)]">{tr(spec.label, lang)}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--color-border)] py-12 md:py-16" data-reveal-group>
+    <h2 class="section-title" data-reveal="left">{t("product.applications")}</h2>
+    <div class="mt-8 grid gap-3 md:grid-cols-2">
+      {tr(product.applications, lang).map((app) => (
+        <div
+          class="flex items-start gap-4 rounded-sm border-l-2 border-[var(--color-accent)] bg-white/50 p-4 transition-colors duration-200 hover:bg-white/80"
+          data-reveal="left"
+        >
+          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--color-accent)]"></span>
+          <div>
+            <p class="font-medium text-[var(--color-petroleum)]">{app.title}</p>
+            <p class="mt-1 text-sm text-[var(--color-text)]">{app.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--color-border)] py-12 md:py-16" data-reveal-group>
+    <h2 class="section-title" data-reveal>{t("product.packStorage")}</h2>
+    <div class="mt-8 grid gap-6 md:grid-cols-2">
+      {[
+        { icon: "cube" as const, title: t("product.packaging"), html: tr(product.packaging, lang) },
+        { icon: "warehouse" as const, title: t("product.storage"), html: tr(product.storage, lang) },
+      ].map((block) => (
+        <div class="card p-6" data-reveal>
+          <div class="flex items-center gap-3">
+            <Icon name={block.icon} class="h-7 w-7 text-[var(--color-accent)]" />
+            <h3 class="text-base font-semibold text-[var(--color-petroleum)]">{block.title}</h3>
+          </div>
+          <p class="mt-4 text-sm leading-relaxed text-[var(--color-text)]" set:html={block.html} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-t border-[var(--color-border)] py-12 md:py-16" data-reveal-group>
+    <h2 class="section-title" data-reveal>{t("product.related")}</h2>
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+      {related.map((p) => (
+        <a href={localizePath(`/industries/${industry.slug}/${p.slug}`, lang)} class="card group flex items-center justify-between gap-4 p-5" data-reveal>
+          <div>
+            <p class="text-xl font-light tracking-wide text-[var(--color-accent)]">{p.code}</p>
+            <p class="mt-0.5 font-medium text-[var(--color-petroleum)]">{tr(p.name, lang)}</p>
+          </div>
+          <Icon name="arrowRight" class="h-5 w-5 shrink-0 text-[var(--color-accent)] group-hover:text-[var(--color-hover)]" />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="h-8"></div>
+</Layout>

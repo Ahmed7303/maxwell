@@ -1,0 +1,17 @@
+---
+import IndustryView from "../../../views/IndustryView.astro";
+import { industries, type Industry } from "../../../data/industries";
+import { langPaths, type Lang } from "../../../i18n/config";
+
+export const getStaticPaths = () =>
+  langPaths().flatMap(({ params, props }) =>
+    industries.map((industry) => ({
+      params: { ...params, industry: industry.slug },
+      props: { ...props, industry },
+    })),
+  );
+
+const { lang, industry } = Astro.props as { lang: Lang; industry: Industry };
+---
+
+<IndustryView lang={lang} industry={industry} />

@@ -1,4 +1,33 @@
 ---
+import { industries } from "../data/industries";
+import { getProduct } from "../data/products";
+import { languages, languageMeta, localizePath, stripLang, tr, type Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const link = (path: string) => localizePath(path, lang);
+const current = stripLang(Astro.url.pathname).replace(/\/$/, "") || "/";
+const isCurrent = (path: string) => current === path;
+const isSection = (path: string) => current === path || current.startsWith(path + "/");
+
+const menu = industries.map((industry) => ({
+  href: `/industries/${industry.slug}`,
+  name: tr(industry.name, lang),
+  image: industry.image,
+  children: (industry.products ?? []).map((slug) => ({
+    href: `/industries/${industry.slug}/${slug}`,
+    name: getProduct(slug)?.code ?? slug,
+  })),
+}));
+
+const currentLang = languageMeta[lang];
+const chevron =
+  "M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 0 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z";
 ---
 
 <header
@@ -7,8 +36,8 @@
 >
   <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-2 md:px-8">
     <a
-      href="#"
-      aria-label="MAXWELL MANAGEMENT homepage"
+      href={link("/")}
+      aria-label={t("nav.homepage")}
       class="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
     >
       <img src="/brand/maxwell-logo.svg" alt="MAXWELL MANAGEMENT" class="h-12 w-auto md:h-16" loading="eager" />
@@ -17,7 +46,7 @@
     <button
       class="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--color-border)] text-[var(--color-text)] transition-colors hover:text-[var(--color-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] md:hidden"
       type="button"
-      aria-label="Open navigation menu"
+      aria-label={t("nav.openMenu")}
       aria-expanded="false"
       aria-controls="mobile-menu"
       data-mobile-toggle
@@ -27,144 +56,75 @@
       </svg>
     </button>
 
-    <nav aria-label="Primary navigation" class="hidden md:block">
+    <nav aria-label={t("nav.primary")} class="hidden md:block">
       <ul class="flex items-center gap-8 text-sm font-medium tracking-wide">
         <li>
-          <a href="/" class="nav-link">Home</a>
+          <a href={link("/")} class="nav-link" aria-current={isCurrent("/") ? "page" : undefined}>{t("nav.home")}</a>
         </li>
 
         <li class="relative" data-dropdown>
           <button
             type="button"
-            class="nav-link inline-flex items-center gap-2"
+            class:list={["nav-link inline-flex items-center gap-2", { "nav-link-active": isSection("/industries") }]}
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="desktop-industries-menu"
             data-dropdown-trigger
           >
-            Industries
+            {t("nav.industries")}
             <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-              <path
-                fill-rule="evenodd"
-                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 0 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
-                clip-rule="evenodd"
-              ></path>
+              <path fill-rule="evenodd" d={chevron} clip-rule="evenodd"></path>
             </svg>
           </button>
           <ul
             id="desktop-industries-menu"
             class="dropdown-panel invisible absolute left-1/2 top-full mt-4 w-64 -translate-x-1/2 rounded-sm border border-[var(--color-border)] bg-[var(--color-bg)] p-2 opacity-0 shadow-sm"
             role="menu"
-            aria-label="Industries submenu"
+            aria-label={t("nav.industriesMenu")}
             data-dropdown-menu
           >
-            <li>
-              <span
-                class="dropdown-link inline-flex items-center gap-3 [&>img]:opacity-80"
-              >
-                <img
-                  src="/industries/chemical.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  class="h-auto w-5 shrink-0"
-                  loading="lazy"
-                />
-                <span>Chemical reagents</span>
-              </span>
-              <ul class="mb-1 ml-8 mt-0.5 space-y-0.5">
-                <li>
-                  <a
-                    href="/industries/chemical-reagents/fcls"
-                    role="menuitem"
-                    class="dropdown-link text-xs"
-                  >
-                    FCLS
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/industries/chemical-reagents/la-m"
-                    role="menuitem"
-                    class="dropdown-link text-xs"
-                  >
-                    LA-M
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/industries/chemical-reagents/cmc"
-                    role="menuitem"
-                    class="dropdown-link text-xs"
-                  >
-                    CMC
-                  </a>
-                </li>
-              </ul>
-            </li>
-            <li>
-              <a
-                href="#"
-                role="menuitem"
-                class="dropdown-link inline-flex items-center gap-3 [&>img]:opacity-80 hover:[&>img]:opacity-100 focus-visible:[&>img]:opacity-100"
-              >
-                <img
-                  src="/industries/equipment.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  class="h-auto w-5 shrink-0"
-                  loading="lazy"
-                />
-                <span>Equipment and tools</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                role="menuitem"
-                class="dropdown-link inline-flex items-center gap-3 [&>img]:opacity-80 hover:[&>img]:opacity-100 focus-visible:[&>img]:opacity-100"
-              >
-                <img
-                  src="/industries/laboratory.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  class="h-auto w-5 shrink-0"
-                  loading="lazy"
-                />
-                <span>Laboratory equipment</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                role="menuitem"
-                class="dropdown-link inline-flex items-center gap-3 [&>img]:opacity-80 hover:[&>img]:opacity-100 focus-visible:[&>img]:opacity-100"
-              >
-                <img
-                  src="/industries/special.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  class="h-auto w-5 shrink-0"
-                  loading="lazy"
-                />
-                <span>Special clothing</span>
+            {menu.map((item) => (
+              <li>
+                <a
+                  href={link(item.href)}
+                  role="menuitem"
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                  class="dropdown-link inline-flex w-full items-center gap-3 [&>img]:opacity-80 hover:[&>img]:opacity-100 focus-visible:[&>img]:opacity-100"
+                >
+                  <img src={item.image} alt="" aria-hidden="true" width="20" height="20" class="h-auto w-5 shrink-0" loading="lazy" />
+                  <span>{item.name}</span>
+                </a>
+                {item.children.length > 0 && (
+                  <ul class="mb-1 ml-8 mt-0.5 space-y-0.5">
+                    {item.children.map((child) => (
+                      <li>
+                        <a
+                          href={link(child.href)}
+                          role="menuitem"
+                          aria-current={isCurrent(child.href) ? "page" : undefined}
+                          class="dropdown-link text-xs"
+                        >
+                          {child.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+            <li class="mt-1 border-t border-[var(--color-border)] pt-1">
+              <a href={link("/industries")} role="menuitem" class="dropdown-link w-full text-xs uppercase tracking-[0.12em]">
+                {t("nav.allIndustries")}
               </a>
             </li>
           </ul>
         </li>
 
         <li>
-          <a href="#" class="nav-link">Partners</a>
+          <a href={link("/partners")} class="nav-link" aria-current={isCurrent("/partners") ? "page" : undefined}>{t("nav.partners")}</a>
         </li>
         <li>
-          <a href="#" class="nav-link">Contact</a>
+          <a href={link("/contact")} class="nav-link" aria-current={isCurrent("/contact") ? "page" : undefined}>{t("nav.contact")}</a>
         </li>
 
         <li class="relative" data-dropdown>
@@ -174,43 +134,39 @@
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="desktop-language-menu"
+            aria-label={`${t("nav.language")}: ${currentLang.name}`}
             data-dropdown-trigger
           >
-            <img src="/flags/gb.svg" alt="United Kingdom flag" width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
-            EN
+            <img src={currentLang.flag} alt="" width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
+            {currentLang.label}
             <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-              <path
-                fill-rule="evenodd"
-                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 0 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
-                clip-rule="evenodd"
-              ></path>
+              <path fill-rule="evenodd" d={chevron} clip-rule="evenodd"></path>
             </svg>
           </button>
           <ul
             id="desktop-language-menu"
-            class="dropdown-panel invisible absolute right-0 top-full mt-4 w-28 rounded-sm border border-[var(--color-border)] bg-[var(--color-bg)] p-2 opacity-0 shadow-sm"
+            class="dropdown-panel invisible absolute right-0 top-full mt-4 w-36 rounded-sm border border-[var(--color-border)] bg-[var(--color-bg)] p-2 opacity-0 shadow-sm"
             role="menu"
-            aria-label="Language selector"
+            aria-label={t("nav.languageMenu")}
             data-dropdown-menu
           >
-            <li>
-              <a href="#" role="menuitem" class="dropdown-link inline-flex items-center gap-2">
-                <img src="/flags/gb.svg" alt="United Kingdom flag" width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
-                EN
-              </a>
-            </li>
-            <li>
-              <a href="#" role="menuitem" class="dropdown-link inline-flex items-center gap-2">
-                <img src="/flags/ru.svg" alt="Russia flag" width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
-                RU
-              </a>
-            </li>
-            <li>
-              <a href="#" role="menuitem" class="dropdown-link inline-flex items-center gap-2">
-                <img src="/flags/lv.svg" alt="Latvia flag" width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
-                LV
-              </a>
-            </li>
+            {languages.map((l) => (
+              <li>
+                <a
+                  href={localizePath(Astro.url.pathname, l)}
+                  hreflang={languageMeta[l].htmlLang}
+                  lang={languageMeta[l].htmlLang}
+                  role="menuitem"
+                  aria-current={l === lang ? "true" : undefined}
+                  class:list={["dropdown-link inline-flex w-full items-center gap-2", { "font-semibold text-[var(--color-petroleum)]": l === lang }]}
+                  data-lang-link={l}
+                >
+                  <img src={languageMeta[l].flag} alt={languageMeta[l].flagAlt} width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
+                  <span>{languageMeta[l].label}</span>
+                  <span class="text-xs font-normal text-[var(--color-text-muted)]">{languageMeta[l].name}</span>
+                </a>
+              </li>
+            ))}
           </ul>
         </li>
       </ul>
@@ -222,9 +178,9 @@
     class="mobile-menu hidden border-t border-[var(--color-border)] bg-[var(--color-bg)] md:hidden"
     data-mobile-menu
   >
-    <nav class="mx-auto max-w-7xl px-5 py-5" aria-label="Mobile navigation">
+    <nav class="mx-auto max-w-7xl px-5 py-5" aria-label={t("nav.mobile")}>
       <ul class="space-y-1 text-sm font-medium tracking-wide">
-        <li><a href="/" class="mobile-link">Home</a></li>
+        <li><a href={link("/")} class="mobile-link" aria-current={isCurrent("/") ? "page" : undefined}>{t("nav.home")}</a></li>
         <li>
           <button
             type="button"
@@ -233,141 +189,78 @@
             aria-controls="mobile-industries-panel"
             data-mobile-industries-toggle
           >
-            <span class="inline-flex items-center gap-3">
-              <span>Industries</span>
+            <span class="flex w-full items-center justify-between">
+              <span>{t("nav.industries")}</span>
+              <svg
+                aria-hidden="true"
+                class="h-4 w-4 shrink-0 transition-transform"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                data-mobile-industries-icon
+              >
+                <path fill-rule="evenodd" d={chevron} clip-rule="evenodd"></path>
+              </svg>
             </span>
-            <svg
-              aria-hidden="true"
-              class="h-4 w-4 shrink-0 transition-transform"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              data-mobile-industries-icon
-            >
-              <path
-                fill-rule="evenodd"
-                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 0 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
-                clip-rule="evenodd"
-              ></path>
-            </svg>
           </button>
           <ul
             id="mobile-industries-panel"
             class="hidden space-y-1 pb-1 pl-4 pt-1"
-            aria-label="Mobile industries submenu"
+            aria-label={t("nav.industriesMenu")}
             data-mobile-industries-panel
           >
+            {menu.map((item) => (
+              <li>
+                <a
+                  href={link(item.href)}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                  class="mobile-sublink inline-flex min-h-10 items-center gap-3 [&>img]:opacity-80 hover:[&>img]:opacity-100 focus-visible:[&>img]:opacity-100"
+                >
+                  <img src={item.image} alt="" aria-hidden="true" width="20" height="20" class="h-auto w-5 shrink-0" loading="lazy" />
+                  <span>{item.name}</span>
+                </a>
+                {item.children.length > 0 && (
+                  <ul class="mb-1 ml-8 space-y-0.5">
+                    {item.children.map((child) => (
+                      <li>
+                        <a
+                          href={link(child.href)}
+                          aria-current={isCurrent(child.href) ? "page" : undefined}
+                          class="mobile-sublink inline-flex min-h-9 items-center text-xs"
+                        >
+                          {child.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
             <li>
-              <span
-                class="mobile-sublink inline-flex min-h-10 items-center gap-3 [&>img]:opacity-80"
-              >
-                <img
-                  src="/industries/chemical.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  class="h-auto w-5 shrink-0"
-                  loading="lazy"
-                />
-                <span>Chemical reagents</span>
-              </span>
-              <ul class="mb-1 ml-8 space-y-0.5">
-                <li>
-                  <a
-                    href="/industries/chemical-reagents/fcls"
-                    class="mobile-sublink inline-flex min-h-9 items-center text-xs"
-                  >
-                    FCLS
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/industries/chemical-reagents/la-m"
-                    class="mobile-sublink inline-flex min-h-9 items-center text-xs"
-                  >
-                    LA-M
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/industries/chemical-reagents/cmc"
-                    class="mobile-sublink inline-flex min-h-9 items-center text-xs"
-                  >
-                    CMC
-                  </a>
-                </li>
-              </ul>
-            </li>
-            <li>
-              <a
-                href="#"
-                class="mobile-sublink inline-flex min-h-10 items-center gap-3 [&>img]:opacity-80 hover:[&>img]:opacity-100 focus-visible:[&>img]:opacity-100"
-              >
-                <img
-                  src="/industries/equipment.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  class="h-auto w-5 shrink-0"
-                  loading="lazy"
-                />
-                <span>Equipment and tools</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                class="mobile-sublink inline-flex min-h-10 items-center gap-3 [&>img]:opacity-80 hover:[&>img]:opacity-100 focus-visible:[&>img]:opacity-100"
-              >
-                <img
-                  src="/industries/laboratory.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  class="h-auto w-5 shrink-0"
-                  loading="lazy"
-                />
-                <span>Laboratory equipment</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                class="mobile-sublink inline-flex min-h-10 items-center gap-3 [&>img]:opacity-80 hover:[&>img]:opacity-100 focus-visible:[&>img]:opacity-100"
-              >
-                <img
-                  src="/industries/special.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width="20"
-                  height="20"
-                  class="h-auto w-5 shrink-0"
-                  loading="lazy"
-                />
-                <span>Special clothing</span>
+              <a href={link("/industries")} class="mobile-sublink inline-flex min-h-10 items-center text-xs uppercase tracking-[0.12em]">
+                {t("nav.allIndustries")}
               </a>
             </li>
           </ul>
         </li>
-        <li><a href="#" class="mobile-link">Partners</a></li>
-        <li><a href="#" class="mobile-link">Contact</a></li>
+        <li><a href={link("/partners")} class="mobile-link" aria-current={isCurrent("/partners") ? "page" : undefined}>{t("nav.partners")}</a></li>
+        <li><a href={link("/contact")} class="mobile-link" aria-current={isCurrent("/contact") ? "page" : undefined}>{t("nav.contact")}</a></li>
         <li class="pt-2">
-          <p class="px-2 py-1 text-xs uppercase tracking-[0.16em] text-[var(--color-text-muted)]">Language</p>
+          <p class="px-2 py-1 text-xs uppercase tracking-[0.16em] text-[var(--color-text-muted)]">{t("nav.language")}</p>
           <div class="flex gap-2 px-2 pt-1">
-            <a href="#" class="lang-chip inline-flex min-h-10 items-center gap-2" aria-label="English">
-              <img src="/flags/gb.svg" alt="United Kingdom flag" width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
-              EN
-            </a>
-            <a href="#" class="lang-chip inline-flex min-h-10 items-center gap-2" aria-label="Russian">
-              <img src="/flags/ru.svg" alt="Russia flag" width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
-              RU
-            </a>
-            <a href="#" class="lang-chip inline-flex min-h-10 items-center gap-2" aria-label="Latvian">
-              <img src="/flags/lv.svg" alt="Latvia flag" width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
-              LV
-            </a>
+            {languages.map((l) => (
+              <a
+                href={localizePath(Astro.url.pathname, l)}
+                hreflang={languageMeta[l].htmlLang}
+                lang={languageMeta[l].htmlLang}
+                aria-label={languageMeta[l].name}
+                aria-current={l === lang ? "true" : undefined}
+                class:list={["lang-chip inline-flex min-h-10 items-center gap-2", { "lang-chip-active": l === lang }]}
+                data-lang-link={l}
+              >
+                <img src={languageMeta[l].flag} alt={languageMeta[l].flagAlt} width="18" height="12" class="h-auto w-[18px] shrink-0" loading="lazy" />
+                {languageMeta[l].label}
+              </a>
+            ))}
           </div>
         </li>
       </ul>

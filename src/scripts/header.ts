@@ -136,3 +136,13 @@ window.addEventListener("resize", () => {
     closeAllDesktopDropdowns();
   }
 });
+
+/* Keep query string and hash when switching language (e.g. /contact?topic=quote). */
+document.querySelectorAll<HTMLAnchorElement>("[data-lang-link]").forEach((anchor) => {
+  anchor.addEventListener("click", () => {
+    const url = new URL(anchor.href);
+    url.search = window.location.search;
+    url.hash = window.location.hash;
+    anchor.href = url.href;
+  });
+});

@@ -1,0 +1,178 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Icon from "../components/Icon.astro";
+import { site, contactForm } from "../config/site";
+import type { Lang } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.mapQuery)}`;
+const topics = [
+  { value: "general", label: t("contact.topicGeneral") },
+  { value: "quote", label: t("contact.topicQuote") },
+  { value: "datasheet", label: t("contact.topicDatasheet") },
+  { value: "partnership", label: t("contact.topicPartnership") },
+];
+const messages = {
+  sending: t("contact.sending"),
+  success: t("contact.success"),
+  error: t("contact.error"),
+  mailtoNote: t("contact.mailtoNote"),
+};
+---
+
+<Layout title={`${t("contact.title")} — MAXWELL MANAGEMENT`} lang={lang}>
+  <Breadcrumbs lang={lang} items={[{ label: t("contact.title") }]} />
+
+  <section class="py-10 md:py-14" data-reveal-group="load">
+    <span class="badge" data-reveal>{t("contact.badge")}</span>
+    <h1 class="mt-4 text-3xl font-semibold leading-tight text-[var(--color-petroleum)] md:text-5xl" data-reveal>
+      {t("contact.title")}
+    </h1>
+    <p class="mt-5 max-w-3xl text-base leading-relaxed md:text-lg" data-reveal>{t("contact.lead")}</p>
+  </section>
+
+  <section class="grid gap-8 border-t border-[var(--color-border)] py-12 md:py-16 lg:grid-cols-[2fr_3fr] lg:gap-12">
+    <!-- Contact details -->
+    <div data-reveal-group>
+      <h2 class="section-title" data-reveal>{t("contact.details")}</h2>
+      <dl class="mt-8 space-y-6">
+        <div class="flex gap-4" data-reveal>
+          <Icon name="mail" class="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-accent)]" />
+          <div>
+            <dt class="form-label">{t("contact.email")}</dt>
+            <dd class="space-y-1 text-sm">
+              {Object.values(site.emails).map((email) => (
+                <a href={`mailto:${email}`} class="footer-link block">{email}</a>
+              ))}
+            </dd>
+          </div>
+        </div>
+        <div class="flex gap-4" data-reveal>
+          <Icon name="phone" class="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-accent)]" />
+          <div>
+            <dt class="form-label">{t("contact.phone")}</dt>
+            <dd class="space-y-1 text-sm">
+              {site.phones.map((phone) => <a href={phone.href} class="footer-link block">{phone.display}</a>)}
+            </dd>
+          </div>
+        </div>
+        <div class="flex gap-4" data-reveal>
+          <Icon name="mapPin" class="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-accent)]" />
+          <div>
+            <dt class="form-label">{t("contact.office")}</dt>
+            <dd class="text-sm">
+              <address class="not-italic leading-relaxed">
+                {site.address.lines.map((line) => <span class="block">{line}</span>)}
+              </address>
+              <a href={mapUrl} target="_blank" rel="noopener" class="footer-link mt-2 inline-flex items-center gap-1 text-[var(--color-accent)]">
+                {t("contact.openMap")}
+                <Icon name="arrowRight" class="h-3.5 w-3.5" />
+              </a>
+            </dd>
+          </div>
+        </div>
+        <div class="flex gap-4" data-reveal>
+          <Icon name="clock" class="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-accent)]" />
+          <div>
+            <dt class="form-label">{t("contact.hours")}</dt>
+            <dd class="text-sm">{t("contact.hoursDays")}: {site.hours}</dd>
+          </div>
+        </div>
+        <div class="flex gap-4" data-reveal>
+          <Icon name="building" class="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-accent)]" />
+          <div>
+            <dt class="form-label">{t("contact.requisites")}</dt>
+            <dd class="space-y-0.5 text-sm">
+              <span class="block">{site.company}</span>
+              <span class="block">{t("contact.regNo")}: {site.registrationNo}</span>
+              <span class="block">{t("contact.vatNo")}: {site.vatNo}</span>
+            </dd>
+          </div>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Form -->
+    <div class="card p-6 md:p-8" data-reveal-group>
+      <h2 class="section-title" data-reveal>{t("contact.formTitle")}</h2>
+      <form
+        class="mt-6 grid gap-5 sm:grid-cols-2"
+        method="post"
+        action={contactForm.endpoint}
+        data-contact-form
+        data-endpoint={contactForm.endpoint}
+        data-access-key={contactForm.accessKey}
+        data-fallback-email={contactForm.fallbackEmail}
+        data-messages={JSON.stringify(messages)}
+        data-reveal
+      >
+        <input type="hidden" name="access_key" value={contactForm.accessKey} />
+        <input type="hidden" name="subject" value="" data-subject />
+        <input type="hidden" name="from_name" value="maxwell-management website" />
+        <input type="hidden" name="language" value={lang} />
+        <!-- Honeypot against bots -->
+        <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+
+        <div>
+          <label for="cf-name" class="form-label">{t("contact.name")}</label>
+          <input id="cf-name" name="name" type="text" required autocomplete="name" class="form-input" />
+        </div>
+        <div>
+          <label for="cf-company" class="form-label">
+            {t("contact.company")} <span class="normal-case tracking-normal text-[var(--color-text-muted)]">({t("contact.optional")})</span>
+          </label>
+          <input id="cf-company" name="company" type="text" autocomplete="organization" class="form-input" />
+        </div>
+        <div>
+          <label for="cf-email" class="form-label">{t("contact.formEmail")}</label>
+          <input id="cf-email" name="email" type="email" required autocomplete="email" class="form-input" />
+        </div>
+        <div>
+          <label for="cf-phone" class="form-label">
+            {t("contact.formPhone")} <span class="normal-case tracking-normal text-[var(--color-text-muted)]">({t("contact.optional")})</span>
+          </label>
+          <input id="cf-phone" name="phone" type="tel" autocomplete="tel" class="form-input" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="cf-topic" class="form-label">{t("contact.topic")}</label>
+          <select id="cf-topic" name="topic" class="form-input" data-topic>
+            {topics.map((topic) => <option value={topic.value}>{topic.label}</option>)}
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="cf-message" class="form-label">{t("contact.message")}</label>
+          <textarea
+            id="cf-message"
+            name="message"
+            rows="6"
+            required
+            class="form-input resize-y"
+            placeholder={t("contact.messagePlaceholder")}
+            data-message
+          ></textarea>
+        </div>
+        <label class="flex items-start gap-3 text-sm sm:col-span-2">
+          <input type="checkbox" name="consent" required class="mt-1 h-4 w-4 accent-[var(--color-accent)]" />
+          <span>{t("contact.consent")}</span>
+        </label>
+        <div class="flex flex-wrap items-center gap-4 sm:col-span-2">
+          <button type="submit" class="btn-primary" data-submit>{t("contact.submit")}</button>
+          <p class="text-sm" role="status" aria-live="polite" data-status></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div class="h-8"></div>
+</Layout>
+
+<script>
+  import "../scripts/contact-form.ts";
+</script>
